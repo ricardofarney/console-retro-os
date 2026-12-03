@@ -6,6 +6,10 @@ param([int]$Disco = -1)
 $ErrorActionPreference = 'Stop'
 $destino = 'D:\Adube Sistemas\Console de Jogo\backups\cartao-original'
 New-Item -ItemType Directory -Force $destino | Out-Null
+# Log em arquivo: o erro fica registrado mesmo se ninguém estiver olhando a janela.
+$log = Join-Path $destino "log-imagem-$(Get-Date -Format 'yyyy-MM-dd_HHmm').txt"
+Start-Transcript -Path $log | Out-Null
+trap { Write-Host "ERRO: $($_.Exception.Message)" -ForegroundColor Red; Write-Host ($_.ScriptStackTrace); Stop-Transcript | Out-Null; break }
 
 $adm = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $adm) { throw 'Abra o PowerShell como ADMINISTRADOR para ler o cartão inteiro.' }
@@ -57,3 +61,4 @@ if ($h1 -ne $h2) { throw "A segunda leitura deu outro SHA-256 ($h2). Repita com 
   "Para restaurar: balenaEtcher/Rufus/Win32 Disk Imager -> gravar este .img num cartão do mesmo tamanho ou maior.") |
   Set-Content -Encoding UTF8 "$arquivo.txt"
 Write-Host "Pronto: $arquivo (+ .sha256 e .txt). Dica: compacte com 7-Zip e guarde uma segunda cópia em outro disco."
+Stop-Transcript | Out-Null
