@@ -1,6 +1,6 @@
-﻿# Arcádia — passo 3 da chegada do aparelho: depois de gravar a imagem do Arcádia num cartão NOVO
-# (balenaEtcher/Rufus), coloca nele o dtb.img copiado do cartão original. Não precisa de administrador.
-# Recusa o cartão original (compara o identificador do volume salvo no passo 1).
+﻿# Arcádia — passo 3 da chegada do aparelho: depois de gravar a imagem do Arcádia no cartão (novo ou o original,
+# com o backup conferido no passo 2c), coloca nele o dtb.img copiado do cartão original. Não precisa de administrador.
+# Recusa um cartão que ainda tenha o sistema original (compara o identificador do volume salvo no passo 1).
 # Uso: powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\3-preparar-cartao-arcadia.ps1"
 param([string]$Dtb)
 $ErrorActionPreference = 'Stop'
@@ -12,12 +12,14 @@ if (-not $Dtb) {
     $Dtb = "$($ultimo.FullName)\dtb.img"
 }
 $original = Get-Content "$backups\volume-boot-original.txt" -ErrorAction SilentlyContinue
+# O cartao pode ser o original regravado com o Arcadia (decisao de 03/12/2026), mas so com o backup conferido (passo 2c).
+if (-not (Test-Path "$backups\backup-conferido.txt")) { throw 'Backup do cartão original não conferido. Rode antes os passos 2a, 2b e 2c (2c-conferir-backup.ps1).' }
 
 $boots = @(Get-Volume | Where-Object { $_.FileSystemLabel -eq 'EMUELEC' -and $_.DriveLetter })
 if ($boots.Count -eq 0) { throw 'Partição de boot do cartão novo não encontrada (rótulo EMUELEC). Grave a imagem do Arcádia antes.' }
 if ($boots.Count -gt 1) { throw 'Há mais de um cartão com o Arcádia/EmuELEC conectado. Deixe só o cartão NOVO.' }
 $b = $boots[0]
-if ($original -and $b.UniqueId -eq $original) { throw 'Este é o CARTÃO ORIGINAL do aparelho. Operação cancelada (nunca alteramos o cartão original).' }
+if ($original -and $b.UniqueId -eq $original) { throw 'Este cartão ainda tem o sistema ORIGINAL do aparelho. Grave antes o Arcádia nele (balenaEtcher) e rode este script de novo.' }
 $raiz = "$($b.DriveLetter):\"
 if (-not (Test-Path "$raiz\KERNEL") -or -not (Test-Path "$raiz\SYSTEM")) { throw "$raiz não parece a partição de boot do Arcádia (faltam KERNEL/SYSTEM)." }
 

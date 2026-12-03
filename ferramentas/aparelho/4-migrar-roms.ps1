@@ -1,9 +1,9 @@
 ﻿# Arcádia — passo 4 da chegada do aparelho: limpa uma CÓPIA das roms do cartão original e copia
-# para a partição EEROMS do cartão NOVO (já com o Arcádia e depois do primeiro boot).
+# para a partição EEROMS do cartão do Arcádia (novo ou o original regravado, já com o Arcádia e depois do primeiro boot).
 # Não precisa de administrador. O backup original (backups\roms-original) nunca é alterado.
 # Uso:
 #   powershell -ExecutionPolicy Bypass -File "...\4-migrar-roms.ps1" -Simular      # só relatório da limpeza
-#   powershell -ExecutionPolicy Bypass -File "...\4-migrar-roms.ps1"                # limpa a cópia e grava no cartão novo
+#   powershell -ExecutionPolicy Bypass -File "...\4-migrar-roms.ps1"                # limpa a cópia e grava no cartão do Arcádia
 #   powershell -ExecutionPolicy Bypass -File "...\4-migrar-roms.ps1" -SemLimpeza    # copia sem limpar
 param([switch]$Simular, [switch]$SemLimpeza, [switch]$SemCapas)
 $ErrorActionPreference = 'Stop'
@@ -28,7 +28,7 @@ if (-not $SemLimpeza) {
     if ($Simular) { Write-Host "Simulação concluída. Relatório em $copia\_relatorios\. Nada foi copiado para o cartão."; exit 0 }
 }
 
-# 3) cartão novo: partição EEROMS no MESMO disco de um boot que NÃO seja o original
+# 3) cartão do Arcádia: partição EEROMS no MESMO disco de um boot que NÃO seja o original
 $idOriginal = Get-Content "$base\backups\cartao-original\volume-boot-original.txt" -ErrorAction SilentlyContinue
 $eeroms = @(Get-Volume | Where-Object { $_.FileSystemLabel -eq 'EEROMS' -and $_.DriveLetter })
 if ($eeroms.Count -ne 1) { throw 'Deixe conectado só o cartão NOVO (com a partição EEROMS visível, criada no primeiro boot do Arcádia).' }

@@ -2,15 +2,15 @@
 
 KINHANK Super Console X2 Pro (Amlogic S905X2) + Arcádia. Preparado em 14/11/2026 (horário de Brasília). Scripts em [ferramentas/aparelho/](../ferramentas/aparelho).
 
-**Regra de ouro:** o cartão microSD **original** do aparelho nunca é gravado. Tudo é feito em cópias e num **cartão novo**.
+**Regra de ouro:** o cartão microSD **original** do aparelho (64 GB) só recebe o Arcádia **depois** do backup completo conferido (passos 2a, 2b e 2c). Até lá, ele só é lido. Decisão do usuário em 03/12/2026; antes o roteiro exigia um cartão novo.
 
 ## Material
 
-- Cartão microSD **novo**, de preferência do mesmo tamanho ou maior que o original (classe A1/U3).
+- O cartão original de 64 GB (depois do backup) **ou** um cartão novo do mesmo tamanho ou maior (microSDXC A1/A2, U3/V30, de marca conhecida).
 - Leitor de cartão USB.
 - Espaço livre em `D:` de pelo menos 2× o tamanho do cartão original.
 - Imagem do Arcádia: `D:\Adube Sistemas\Console de Jogo\imagens-compiladas\Arcadia-Amlogic-ng.aarch64-1.0.0-Generic.img.gz` (+ `.sha256`).
-- [balenaEtcher](https://etcher.balena.io) ou [Rufus](https://rufus.ie) para gravar o cartão novo.
+- [balenaEtcher](https://etcher.balena.io) ou [Rufus](https://rufus.ie) para gravar o cartão.
 - Senhas do Arcádia: `docs/SENHAS-LOCAIS.md` (arquivo local, fora do Git).
 
 ## 1. Testar o aparelho como veio (antes de mexer em qualquer coisa)
@@ -46,27 +46,36 @@ Se a `EEROMS` for ext4 (não aparece no Windows): ligue o aparelho com o cartão
 powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\2-imagem-do-cartao.ps1"
 ```
 
-Lista os discos removíveis, pede o número do cartão, grava `backups\cartao-original\x2pro-original-<data>.img`, lê o cartão uma segunda vez para conferir e salva `.sha256` e `.txt`. Depois, compacte com 7-Zip e guarde uma segunda cópia fora do PC.
+Lista os discos removíveis, pede o número do cartão, grava `backups\cartao-original\x2pro-original-<data>.img`, lê o cartão uma segunda vez para conferir e salva `.sha256` e `.txt`.
 
-Guarde o cartão original numa caixinha identificada.
+**2c. Conferir o backup** — PowerShell normal (obrigatório antes de gravar o Arcádia no cartão original):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\2c-conferir-backup.ps1"
+```
+
+Recalcula o SHA-256 da imagem **já salva em `D:`** (prova que o arquivo não se corrompeu ao gravar), confere o `dtb.img` e a cópia das roms e, se tudo estiver certo, mostra **PODE GRAVAR** e cria `backups\cartao-original\backup-conferido.txt`. Sem esse arquivo, o passo 4 recusa continuar.
+
+Recomendado antes de gravar: uma segunda cópia de `backups\cartao-original` fora do PC (HD externo ou nuvem). Para voltar ao sistema original, basta gravar o `.img` no cartão com o balenaEtcher (20 a 30 minutos).
 
 ## 3. Descobrir o DTB certo
 
-O `dtb.img` copiado no passo 2a é o que funciona no X2 Pro. Para saber qual DTB genérico ele é, compare o SHA-256 (em `INFO.txt`) com os arquivos da pasta `device_trees` da partição de boot do cartão novo (passo 4) — esperado: `g12a_s905x2_2g.dtb` ou `g12a_s905x2_2g_1gbit.dtb` ([ANALISE-INICIAL.md](ANALISE-INICIAL.md#24-dtb-do-super-console-x2-pro)). Usar o `dtb.img` original diretamente é o caminho mais seguro, e é o que o passo 4 faz.
+O `dtb.img` copiado no passo 2a é o que funciona no X2 Pro. Para saber qual DTB genérico ele é, compare o SHA-256 (em `INFO.txt`) com os arquivos da pasta `device_trees` da partição de boot do cartão já gravado com o Arcádia (passo 4) — esperado: `g12a_s905x2_2g.dtb` ou `g12a_s905x2_2g_1gbit.dtb` ([ANALISE-INICIAL.md](ANALISE-INICIAL.md#24-dtb-do-super-console-x2-pro)). Usar o `dtb.img` original diretamente é o caminho mais seguro, e é o que o passo 4 faz.
 
-## 4. Gravar o Arcádia num cartão NOVO
+## 4. Gravar o Arcádia no cartão
 
 1. Confira o SHA-256 da imagem: `Get-FileHash "D:\Adube Sistemas\Console de Jogo\imagens-compiladas\Arcadia-Amlogic-ng.aarch64-1.0.0-Generic.img.gz"` e compare com o `.sha256`.
-2. Coloque o **cartão novo** no leitor (só ele).
-3. balenaEtcher → *Flash from file* → o `.img.gz` → *Select target* → o cartão novo (confira o tamanho!) → *Flash*.
-4. Coloque o DTB do original no cartão novo:
+2. Se for o **cartão original**: só depois do **PODE GRAVAR** do passo 2c.
+3. Coloque o cartão no leitor (só ele).
+4. balenaEtcher → *Flash from file* → o `.img.gz` → *Select target* → o cartão (confira o tamanho: 64 GB, ~58 GB no Windows) → *Flash*.
+5. Coloque o DTB do original no cartão:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\3-preparar-cartao-arcadia.ps1"
    ```
 
-   O script recusa o cartão original e guarda o `dtb.img` padrão da imagem como `dtb.img.padrao-arcadia`.
-5. Ejete com segurança, coloque o cartão novo no aparelho e ligue. O **primeiro boot** redimensiona o cartão e cria a partição `EEROMS` (alguns minutos — não desligue).
+   O script exige o backup conferido (2c), recusa um cartão que ainda tenha o sistema original e guarda o `dtb.img` padrão da imagem como `dtb.img.padrao-arcadia`.
+6. Ejete com segurança, coloque o cartão no aparelho e ligue. O **primeiro boot** redimensiona o cartão e cria a partição `EEROMS` (alguns minutos — não desligue).
 
 Se não houver imagem na TV: desligue, volte o cartão ao PC e troque o `dtb.img` por `device_trees\g12a_s905x2_2g.dtb` (ou `_1gbit`) renomeado para `dtb.img`.
 
@@ -90,12 +99,12 @@ Anote o que falhar em [FUNCOES-ARCADIA.md](FUNCOES-ARCADIA.md) (seção "o que s
 
 ## 6. Limpar e migrar as roms
 
-Com o cartão novo de volta no leitor do PC (depois do primeiro boot):
+Com o cartão do Arcádia de volta no leitor do PC (depois do primeiro boot):
 
 ```powershell
 # 1º: só o relatório (nada é movido nem copiado)
 powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\4-migrar-roms.ps1" -Simular
-# 2º: limpa a cópia e grava no cartão novo
+# 2º: limpa a cópia e grava no cartão do Arcádia
 powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\4-migrar-roms.ps1"
 ```
 
@@ -115,7 +124,7 @@ Data: ____/____/______   Versão do EmuELEC original: __________
 [ ] Wi-Fi: conectou? ____  Bluetooth: pareou? ____
 [ ] Jogos testados: ____________________________________
 [ ] Backup boot + roms (passo 2a)   [ ] Imagem inteira + SHA-256 (passo 2b)
-[ ] Cartão original guardado
-[ ] Arcádia gravado no cartão novo + dtb.img   [ ] Testes do passo 5
+[ ] Backup conferido, "PODE GRAVAR" (passo 2c)   [ ] Segunda cópia fora do PC
+[ ] Arcádia gravado no cartão + dtb.img   [ ] Testes do passo 5
 [ ] Roms migradas e relatório revisado
 ```

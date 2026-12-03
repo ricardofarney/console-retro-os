@@ -32,7 +32,7 @@
 5. **Administrador:** instalações que exigem administrador só depois de mostrar o comando exato e receber confirmação.
 6. **Apagar:** nada é apagado sem antes mostrar ao usuário o que será apagado.
 7. **Emuladores:** manter todos (uso pessoal), sem remover núcleos por causa de licença.
-8. **Cartão original:** nunca gravar por cima do microSD original do aparelho; fazer backup completo antes e testar sempre num cartão novo.
+8. **Cartão original:** só pode receber o Arcádia **depois** do backup completo conferido (imagem inteira lida duas vezes + SHA-256 conferido de novo no arquivo salvo: passos 2a, 2b e 2c de [CHEGADA-DO-APARELHO.md](CHEGADA-DO-APARELHO.md)). Decisão do usuário em 03/12/2026, para usar o cartão de 64 GB que veio no aparelho; antes era "nunca gravar por cima".
 9. **Tarefas:** se houver uma tarefa anterior em andamento, terminá-la antes de começar a próxima.
 
 ## Pastas
