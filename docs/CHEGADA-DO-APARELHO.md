@@ -46,7 +46,15 @@ Se a `EEROMS` for ext4 (não aparece no Windows): ligue o aparelho com o cartão
 powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\2-imagem-do-cartao.ps1"
 ```
 
-Lista os discos removíveis, pede o número do cartão, grava `backups\cartao-original\x2pro-original-<data>.img`, lê o cartão uma segunda vez para conferir e salva `.sha256` e `.txt`.
+Lista os discos removíveis, pede o número do cartão, marca o cartão como somente leitura durante o trabalho, grava `backups\cartao-original\x2pro-original-<data>.img`, lê o cartão uma segunda vez para conferir e salva `.sha256` e `.txt`.
+
+Se as duas leituras derem SHA-256 diferentes (aconteceu em 03/12/2026: leitor USB lento), a imagem é mantida e **não** é preciso começar de novo. Rode com `-Disco <n> -Conferir`. O cartão é lido uma vez e comparado bloco a bloco (8 MB) com a imagem salva. Cada bloco que diverge é relido duas vezes:
+
+- se as releituras saírem iguais entre si e diferentes da imagem, a imagem é corrigida;
+- se as releituras confirmarem a imagem, ela fica como está;
+- se as releituras saírem diferentes entre si, o bloco é instável: troque o leitor ou a porta USB.
+
+O log (`log-imagem-*.txt`) mostra em que partição ficou cada divergência.
 
 **2c. Conferir o backup** — PowerShell normal (obrigatório antes de gravar o Arcádia no cartão original):
 
