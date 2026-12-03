@@ -35,7 +35,7 @@ function Ler-Disco([int]$n, [long]$tamanho, [string]$saida) {
     $buf = New-Object byte[] (8MB); $lido = [long]0; $ultimo = -1
     try {
         while ($lido -lt $tamanho) {
-            $pedir = [int][Math]::Min($buf.Length, $tamanho - $lido)
+            $pedir = [int][Math]::Min([long]$buf.Length, $tamanho - $lido)
             $pedir = $pedir - ($pedir % 512); if ($pedir -le 0) { break }
             $r = $ent.Read($buf, 0, $pedir); if ($r -le 0) { break }
             [void]$sha.TransformBlock($buf, 0, $r, $null, 0)
