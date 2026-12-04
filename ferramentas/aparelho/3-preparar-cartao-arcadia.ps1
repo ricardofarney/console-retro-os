@@ -21,7 +21,15 @@ if ($boots.Count -gt 1) { throw 'Há mais de um cartão com o Arcádia/EmuELEC c
 $b = $boots[0]
 if ($original -and $b.UniqueId -eq $original) { throw 'Este cartão ainda tem o sistema ORIGINAL do aparelho. Grave antes o Arcádia nele (balenaEtcher) e rode este script de novo.' }
 $raiz = "$($b.DriveLetter):\"
-if (-not (Test-Path "$raiz\KERNEL") -or -not (Test-Path "$raiz\SYSTEM")) { throw "$raiz não parece a partição de boot do Arcádia (faltam KERNEL/SYSTEM)." }
+if (-not (Test-Path "$raiz\kernel.img") -or -not (Test-Path "$raiz\SYSTEM")) { throw "$raiz não parece a partição de boot do Arcádia (faltam kernel.img/SYSTEM)." }
+foreach ($f in 'kernel.img', 'SYSTEM') {
+    if (Test-Path "$raiz\$f.md5") {
+        $esp = ((Get-Content "$raiz\$f.md5") -split '\s+')[0]
+        $calc = (Get-FileHash "$raiz\$f" -Algorithm MD5).Hash.ToLower()
+        if ($calc -ne $esp) { throw "$f no cartão está corrompido (MD5 $calc, esperado $esp). Grave a imagem de novo." }
+        Write-Host "   [OK] $f confere com $f.md5"
+    }
+}
 
 if (Test-Path "$raiz\dtb.img") { Copy-Item "$raiz\dtb.img" "$raiz\dtb.img.padrao-arcadia" -Force; Write-Host '   dtb.img padrão guardado como dtb.img.padrao-arcadia' }
 Copy-Item $Dtb "$raiz\dtb.img" -Force

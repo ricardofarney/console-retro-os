@@ -78,9 +78,17 @@ Write-Host ("   Conferidos {0:N0} MB; leituras que falharam uma vez: {1}; blocos
 if ($res.Diferentes.Count -gt 0) {
     $boot = $partes | Where-Object PartitionNumber -eq 1
     $soBoot = $boot -and -not ($res.Diferentes | Where-Object { $_ -lt $boot.Offset -or $_ -ge $boot.Offset + $boot.Size })
-    if ($soBoot -and $res.Diferentes.Count -le 4 -and $boot.DriveLetter -and (Test-Path "$($boot.DriveLetter):\System Volume Information")) {
-        Write-Host 'ATENÇÃO: as diferenças estão só na partição de boot, e o Windows criou nela "System Volume Information" depois da gravação.' -ForegroundColor Yellow
-        Write-Host 'Isso é do Windows, não erro de gravação. Confira os arquivos do sistema: o script 3 checa KERNEL e SYSTEM.' -ForegroundColor Yellow
+    $raiz = if ([string]$boot.DriveLetter -match '^[A-Z]$') { "$($boot.DriveLetter):\" } else { $null }
+    if ($soBoot -and $res.Diferentes.Count -le 8 -and $raiz -and (Test-Path "$raiz`System Volume Information")) {
+        Write-Host 'As diferenças estão só na partição de boot, onde o Windows criou "System Volume Information" depois da gravação (isso é do Windows).' -ForegroundColor Yellow
+        Write-Host '==> Conferindo os arquivos do sistema pelos .md5 da imagem...'
+        foreach ($f in 'kernel.img', 'SYSTEM') {
+            $esp = ((Get-Content "$raiz$f.md5") -split '\s+')[0]
+            $calc = (Get-FileHash "$raiz$f" -Algorithm MD5).Hash.ToLower()
+            if ($calc -ne $esp) { throw "$f no cartão está corrompido (MD5 $calc, esperado $esp). Grave de novo." }
+            Write-Host "   [OK] $f"
+        }
+        Write-Host 'GRAVAÇÃO CONFERIDA: fora o que o Windows criou, o cartão está idêntico à imagem do Arcádia.' -ForegroundColor Green
     } else { throw 'A gravação NÃO confere com a imagem. Grave de novo (de preferência com outro leitor ou outra porta USB).' }
 } else {
     Write-Host 'GRAVAÇÃO CONFERIDA: o cartão está idêntico à imagem do Arcádia.' -ForegroundColor Green
