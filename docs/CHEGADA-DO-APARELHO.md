@@ -75,15 +75,22 @@ O `dtb.img` copiado no passo 2a é o que funciona no X2 Pro. Para saber qual DTB
 1. Confira o SHA-256 da imagem: `Get-FileHash "D:\Adube Sistemas\Console de Jogo\imagens-compiladas\Arcadia-Amlogic-ng.aarch64-1.0.0-Generic.img.gz"` e compare com o `.sha256`.
 2. Se for o **cartão original**: só depois do **PODE GRAVAR** do passo 2c.
 3. Coloque o cartão no leitor (só ele).
-4. balenaEtcher → *Flash from file* → o `.img.gz` → *Select target* → o cartão (confira o tamanho: 64 GB, ~58 GB no Windows) → *Flash*.
-5. Coloque o DTB do original no cartão:
+4. Grave a imagem. No balenaEtcher: *Flash from file* → o `.img.gz` → *Select target* → o cartão (confira o tamanho: 64 GB, ~58 GB no Windows) → *Flash*. No Rufus: *Dispositivo* = o cartão → *SELECIONAR* → o `.img.gz` → *INICIAR* → *OK*.
+5. Confira a gravação (PowerShell **como administrador**; o leitor USB erra blocos sem avisar, e o Rufus não confere sozinho):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\conferir-gravacao.ps1" -Disco 2
+   ```
+
+   O script compara o cartão com a imagem descompactada, bloco a bloco, e relê duas vezes cada bloco que der diferente. O resultado esperado é **GRAVAÇÃO CONFERIDA**.
+6. Coloque o DTB do original no cartão:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File "D:\Adube Sistemas\Console de Jogo\console-retro-os\ferramentas\aparelho\3-preparar-cartao-arcadia.ps1"
    ```
 
    O script exige o backup conferido (2c), recusa um cartão que ainda tenha o sistema original e guarda o `dtb.img` padrão da imagem como `dtb.img.padrao-arcadia`.
-6. Ejete com segurança, coloque o cartão no aparelho e ligue. O **primeiro boot** redimensiona o cartão e cria a partição `EEROMS` (alguns minutos — não desligue).
+7. Ejete com segurança, coloque o cartão no aparelho e ligue. O **primeiro boot** redimensiona o cartão e cria a partição `EEROMS` (alguns minutos — não desligue).
 
 Se não houver imagem na TV: desligue, volte o cartão ao PC e troque o `dtb.img` por `device_trees\g12a_s905x2_2g.dtb` (ou `_1gbit`) renomeado para `dtb.img`.
 
