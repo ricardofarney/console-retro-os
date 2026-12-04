@@ -1175,7 +1175,9 @@ def _verificar_zip(u: Unidade, m: Path, sis: Sistema, limite_hash: int) -> list:
                         u.crcs.append((i.file_size - pular, f"{crc2:08X}"))
                 else:
                     u.sem_hash = True
-    except (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, RuntimeError, OSError, EOFError) as ex:
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, RuntimeError, OSError, EOFError,
+            zlib.error, ValueError) as ex:
+        # zlib.error: dados comprimidos danificados ("invalid stored block lengths"); antes derrubava o console inteiro
         u.problemas.append(f"{m.name}: .zip corrompido ({ex})")
     return ids
 
@@ -1766,7 +1768,8 @@ def _capa_existente(raiz: Path, u: Unidade, gl_imagens: dict) -> str | None:
 # --------------------------------------------------------------------------
 
 def gerar_relatorio(resultados: list[ResultadoConsole], ignoradas: list[str], args, pasta_roms: Path,
-                    inicio: datetime, dats: GerenciadorDats, cache_capas: "CacheCapas | None" = None) -> str:
+                    inicio: datetime, dats: GerenciadorDats, cache_capas: "CacheCapas | None" = None,
+                    falhas: "list[tuple[str, str]] | None" = None) -> str:
     L = []
     sim = args.simular
     L.append(f"# Relatório de limpeza de ROMs — Arcádia{' (SIMULAÇÃO)' if sim else ''}")
@@ -1904,6 +1907,14 @@ def gerar_relatorio(resultados: list[ResultadoConsole], ignoradas: list[str], ar
                 L.append(f"- {_md(e)}")
             L.append("")
 
+    if falhas:
+        L.append("## ⚠️ Consoles NÃO analisados (erro)")
+        L.append("")
+        L.append("A análise destes consoles parou com erro; nada foi feito neles:")
+        L.append("")
+        for nome, erro in falhas:
+            L.append(f"- `{nome}`: {_md(erro)}")
+        L.append("")
     if ignoradas:
         L.append("## Pastas ignoradas")
         L.append("")
@@ -1999,6 +2010,7 @@ def main(argv=None) -> int:
     dats = GerenciadorDats(Path(args.cache), not args.sem_dat, args.atualizar_dats, args.offline)
     resultados: list[ResultadoConsole] = []
     ignoradas: list[str] = []
+    falhas: list[tuple[str, str]] = []
     for pasta in sorted(pasta_roms.iterdir(), key=lambda p: p.name.lower()):
         if not pasta.is_dir() or pasta.name.startswith(("_", ".")):
             continue   # _removidos, _relatorios e ocultas nunca são consoles
@@ -2015,11 +2027,12 @@ def main(argv=None) -> int:
             r = processar_console(pasta.name, pasta, sis, args, dats, pasta_roms, carimbo, cache_capas)
         except Exception as e:  # noqa: BLE001
             log(f"  ERRO no console {pasta.name}: {e}")
+            falhas.append((pasta.name, f"{type(e).__name__}: {e}"))
             continue
         if r:
             resultados.append(r)
 
-    md = gerar_relatorio(resultados, ignoradas, args, pasta_roms, inicio, dats, cache_capas)
+    md = gerar_relatorio(resultados, ignoradas, args, pasta_roms, inicio, dats, cache_capas, falhas)
     pasta_rel = pasta_roms / "_relatorios"
     pasta_rel.mkdir(parents=True, exist_ok=True)
     base = f"limpeza-{inicio.strftime('%Y-%m-%d_%H%M')}{'-simulacao' if args.simular else ''}"
@@ -2034,6 +2047,8 @@ def main(argv=None) -> int:
     log("")
     log(f"Consoles com jogos: {len(resultados)} | movidos: {sum(len(r.movidos) for r in resultados)}"
         f"{' (simulado)' if args.simular else ''} | corrompidos: {sum(len(r.corrompidos) for r in resultados)}")
+    if falhas:
+        log(f"ATENÇÃO — consoles NÃO analisados (erro): {', '.join(n for n, _ in falhas)}")
     if ignoradas:
         log(f"Pastas ignoradas (sem mapeamento): {', '.join(ignoradas)}")
     log(f"Acessos à internet nesta execução: {len(ACESSOS_REDE)}"
