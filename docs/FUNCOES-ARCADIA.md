@@ -78,3 +78,21 @@ Regra aprendida: **nada de acento em comentários do código C++** — o `xgette
 | Janela "Continuar de onde parei" com miniatura | depende do save automático do RetroArch do EmuELEC |
 | Menu simplificado: Wi-Fi, Bluetooth, botões, atualizações, som/tela, desligar | funções do sistema EmuELEC (scripts `batocera-*`, `emuelec-*`) |
 | Recursos do tema no ES do EmuELEC (grade, `itemTemplate`, `{system:total}`) | testados no ES do RetroBat, que é mais novo |
+
+### Primeiro teste no X2 Pro (04/12/2026, cartão original de 64 GB, ainda sem jogos)
+
+| Item | Resultado |
+|---|---|
+| Boot com o `dtb.img` do aparelho original | ✅ vídeo no monitor e boot completo |
+| Tela inicial | ✅ título "Arcádia — Escolha um console", cards Continuar jogando / Favoritos / Todos os jogos, ajuda em português |
+| Menu (Start) | ✅ Wi-Fi, Parear controle Bluetooth, Configurar botões, Atualizações, Som e tela, Desligar com segurança, Modo avançado; rodapé "ARCÁDIA 1.0.0 - IP …" |
+| Wi-Fi | ✅ conectou |
+| Hora | ✅ certa (Brasília) depois do Wi-Fi; antes da rede estava atrasada (o aparelho não tem relógio com bateria) |
+| Controles da caixa | aparecem como "Xbox 360 Controller"; houve aviso "desconectado" (provavelmente economia de energia) |
+| Y na tela inicial | não testável ainda: o código ignora coleções e o card Setup; o usuário viu a seleção "mudar de um card para outro" (conferir se o botão Y do controle não está trocado com o X/aleatório) |
+
+**A corrigir no próximo build:**
+
+1. Abertura: as duas telas antes do menu (boot e "LOADING") ainda são do EmuELEC (`distributions/EmuELEC/splash/Amlogic-ng/splash-1080.png`, `boot-logo*.bmp.gz` e a tela de carregamento); a abertura clara do Arcádia não apareceu.
+2. Card "Setup" (ferramentas do EmuELEC, 23 itens) na tela inicial, sem estilo do tema: esconder ou levar para o Modo avançado.
+3. Atalho "Ir para o fabricante" (botão da barra de navegação, `SystemView.cpp` `showNavigationBar`): título cortado, grupos em inglês ("COLLECTIONS", "EMUELEC"), "COLLECTIONS" repetido (o card Setup quebra o grupo) e botão "VOLTAR" sobreposto à barra de ajuda.
