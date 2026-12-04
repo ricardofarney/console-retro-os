@@ -20,13 +20,14 @@ function Ler-Em($fs, [long]$pos, [byte[]]$buf, [int]$n) {
 }
 
 # Compara a imagem (fluxo descompactado) com a origem (cartão). Devolve os blocos realmente diferentes.
-function Comparar-Gravacao([string]$gz, [string]$origem, [scriptblock]$onde) {
+function Comparar-Gravacao([string]$gz, [string]$origem, [scriptblock]$onde, [int]$inicio = 0) {
     $tam = 8MB
     $bi = New-Object byte[] $tam; $bd = New-Object byte[] $tam; $b2 = New-Object byte[] $tam; $b3 = New-Object byte[] $tam
     $arq = [System.IO.File]::OpenRead($gz)
     $img = New-Object System.IO.Compression.GZipStream($arq, [System.IO.Compression.CompressionMode]::Decompress)
     $ent = [System.IO.File]::Open($origem, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
-    $r = [pscustomobject]@{ Bytes = [long]0; Falhas = 0; Diferentes = @() }
+    # InicioIgual: o trecho antes da 1ª partição (MBR com a tabela de partições) é igual à imagem?
+    $r = [pscustomobject]@{ Bytes = [long]0; Falhas = 0; Diferentes = @(); InicioIgual = $true }
     try {
         $pos = [long]0
         while ($true) {
@@ -37,7 +38,16 @@ function Comparar-Gravacao([string]$gz, [string]$origem, [scriptblock]$onde) {
             if (-not (Iguais $bi $bd $n)) {
                 [void](Ler-Em $ent $pos $b2 $nd); [void](Ler-Em $ent $pos $b3 $nd)
                 if ((Iguais $bi $b2 $n) -and (Iguais $bi $b3 $n)) { $r.Falhas++; Write-Host "   bloco em $pos ($(& $onde $pos)): a leitura falhou uma vez; duas releituras conferem" }
-                else { $r.Diferentes += $pos; Write-Host "   bloco em $pos ($(& $onde $pos)): DIFERENTE da imagem" -ForegroundColor Yellow }
+                else {
+                    $r.Diferentes += $pos; Write-Host "   bloco em $pos ($(& $onde $pos)): DIFERENTE da imagem" -ForegroundColor Yellow
+                    if ($pos -eq 0) {
+                        $k = [Math]::Min([Math]::Max($inicio, 512), $n)
+                        $x = New-Object byte[] $k; $y = New-Object byte[] $k
+                        [Array]::Copy($bi, $x, $k); [Array]::Copy($b2, $y, $k)
+                        $r.InicioIgual = Iguais $x $y $k
+                        Write-Host ("   início do cartão (antes da 1ª partição): {0}" -f $(if ($r.InicioIgual) { 'igual à imagem' } else { 'DIFERENTE' }))
+                    }
+                }
             }
             $pos += $n; $r.Bytes = $pos
             Write-Progress -Activity 'Conferindo a gravação' -Status ("{0:N0} MB" -f ($pos / 1MB))
@@ -73,11 +83,15 @@ $partes | Format-Table -AutoSize | Out-Host
 $onde = { param([long]$p) foreach ($q in $partes) { if ($p -ge $q.Offset -and $p -lt $q.Offset + $q.Size) { $l = [string]$q.DriveLetter; return "partição $($q.PartitionNumber)" + $(if ($l -match '^[A-Z]$') { " ($l`:)" } else { '' }) + (" +{0:N0} MB" -f (($p - $q.Offset) / 1MB)) } }; 'fora das partições (início do cartão)' }.GetNewClosure()
 
 Write-Host ("==> Comparando {0} com o disco {1} ({2})..." -f (Split-Path $Imagem -Leaf), $Disco, $d.FriendlyName)
-$res = Comparar-Gravacao $Imagem "\\.\PhysicalDrive$Disco" $onde
+$p1 = $partes | Where-Object PartitionNumber -eq 1
+$res = Comparar-Gravacao $Imagem "\\.\PhysicalDrive$Disco" $onde $(if ($p1) { [int][Math]::Min([long]$p1.Offset, 8MB) } else { 0 })
 Write-Host ("   Conferidos {0:N0} MB; leituras que falharam uma vez: {1}; blocos diferentes: {2}" -f ($res.Bytes / 1MB), $res.Falhas, $res.Diferentes.Count)
 if ($res.Diferentes.Count -gt 0) {
     $boot = $partes | Where-Object PartitionNumber -eq 1
-    $soBoot = $boot -and -not ($res.Diferentes | Where-Object { $_ -lt $boot.Offset -or $_ -ge $boot.Offset + $boot.Size })
+    # O bloco 0 conta como da partição de boot só se o trecho antes dela (MBR) for igual à imagem.
+    # Contar com @().Count: o PowerShell trata a posição 0 como "falso".
+    $fora = @($res.Diferentes | Where-Object { -not ($_ -eq 0 -and $res.InicioIgual) -and ($_ -lt $boot.Offset -or $_ -ge $boot.Offset + $boot.Size) })
+    $soBoot = $boot -and $fora.Count -eq 0
     $raiz = if ([string]$boot.DriveLetter -match '^[A-Z]$') { "$($boot.DriveLetter):\" } else { $null }
     if ($soBoot -and $res.Diferentes.Count -le 8 -and $raiz -and (Test-Path "$raiz`System Volume Information")) {
         Write-Host 'As diferenças estão só na partição de boot, onde o Windows criou "System Volume Information" depois da gravação (isso é do Windows).' -ForegroundColor Yellow
