@@ -17,33 +17,22 @@
 
   <!-- ===================== Tela inicial: grade de consoles ===================== -->
   <view name="system">
+    <!-- fundo: imagem escolhida pelo usuário, recortada e escurecida (gerar-arte.ps1 -SoFundo) -->
     <image name="background" extra="static">
       <pos>0 0</pos>
       <size>1 1</size>
-      <path>./arte/branco.png</path>
-      <color>${corFundo}</color>
+      <path>./arte/fundo-inicio.png</path>
       <zIndex>1</zIndex>
     </image>
 
-    <text name="marca" extra="static">
-      <text>Arcádia</text>
-      <pos>0.045 0.05</pos>
-      <size>0.5 0.08</size>
-      <fontSize>0.062</fontSize>
-      <color>${corTexto}</color>
-      <alignment>left</alignment>
+    <!-- logomarca pixel 8-bit (escolhida em 05/12/2026; ferramentas/tema/opcoes-logo.ps1, opção 1) -->
+    <image name="marca" extra="static">
+      <path>./arte/logo-arcadia.png</path>
+      <pos>0.04 0.025</pos>
+      <origin>0 0</origin>
+      <maxSize>0.3 0.15</maxSize>
       <zIndex>50</zIndex>
-    </text>
-
-    <text name="subtitulo" extra="static">
-      <text>Escolha um console</text>
-      <pos>0.046 0.125</pos>
-      <size>0.5 0.04</size>
-      <fontSize>0.028</fontSize>
-      <color>${corTexto2}</color>
-      <alignment>left</alignment>
-      <zIndex>50</zIndex>
-    </text>
+    </image>
 
     <imagegrid name="imagegrid">
       <pos>0.035 0.19</pos>
@@ -56,7 +45,7 @@
       <centerSelection>false</centerSelection>
       <scrollLoop>false</scrollLoop>
       <animateSelection>false</animateSelection>
-      <scrollbarColor>2C2C2A30</scrollbarColor>
+      <scrollbarColor>FFFFFF50</scrollbarColor>
       <scrollbarSize>0.004</scrollbarSize>
       <zIndex>20</zIndex>
       <itemTemplate>
@@ -77,7 +66,7 @@
             <color>FFFFFF70</color>
             <zIndex>1</zIndex>
           </image>
-          <!-- card do console (cor + nome) -->
+          <!-- card do console (logomarca ou nome + faixa colorida com o fabricante) -->
           <image name="cartao">
             <path>{system:logo}</path>
             <pos>0.5 0.5</pos>
@@ -101,23 +90,23 @@
           <text name="quantidade1">
             <visible>{system:total} == 1</visible>
             <text>1 jogo</text>
-            <pos>0.45 0.07</pos>
-            <size>0.48 0.14</size>
+            <pos>0.45 0.795</pos>
+            <size>0.475 0.205</size>
             <alignment>right</alignment>
-            <verticalAlignment>top</verticalAlignment>
-            <color>FFFFFFE6</color>
+            <verticalAlignment>center</verticalAlignment>
+            <color>FFFFFFF2</color>
             <fontSize>0.022</fontSize>
             <zIndex>4</zIndex>
           </text>
           <text name="quantidade">
             <!-- não usar "!=" : derruba o leitor de expressões do EmulationStation -->
-            <visible>!({system:total} == 1)</visible>
+            <visible>!({system:total} == 1) &amp;&amp; !({system:total} == 0)</visible>
             <text>{system:total} jogos</text>
-            <pos>0.45 0.07</pos>
-            <size>0.48 0.14</size>
+            <pos>0.45 0.795</pos>
+            <size>0.475 0.205</size>
             <alignment>right</alignment>
-            <verticalAlignment>top</verticalAlignment>
-            <color>FFFFFFE6</color>
+            <verticalAlignment>center</verticalAlignment>
+            <color>FFFFFFF2</color>
             <fontSize>0.022</fontSize>
             <zIndex>4</zIndex>
           </text>
@@ -125,10 +114,10 @@
           <text name="estrela">
             <visible>{system:favorite}</visible>
             <text>&#xF005;</text>
-            <pos>0.84 0.7</pos>
-            <size>0.12 0.24</size>
+            <pos>0.86 0.03</pos>
+            <size>0.12 0.2</size>
             <alignment>center</alignment>
-            <color>FFFFFF</color>
+            <color>C9A227</color>
             <fontSize>0.036</fontSize>
             <zIndex>4</zIndex>
           </text>
@@ -168,8 +157,8 @@
 
     <helpsystem name="help">
       <pos>0.045 0.945</pos>
-      <textColor>${corTexto2}</textColor>
-      <iconColor>${corTexto2}</iconColor>
+      <textColor>FFFFFFDD</textColor>
+      <iconColor>FFFFFFDD</iconColor>
       <fontSize>0.024</fontSize>
       <!-- controle da caixa tem letras no padrao Xbox: o 'a' do ES (direita) e o B impresso, o 'b' (baixo) e o A, o 'x' (cima) e o Y, o 'y' (esquerda) e o X -->
       <iconA>./arte/ajuda/letra_b.svg</iconA>

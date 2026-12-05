@@ -2,7 +2,7 @@
 # Copyright (C) 2019-present Shanti Gilbert (https://github.com/shantigilbert)
 
 PKG_NAME="emuelec-emulationstation"
-PKG_VERSION="b67384a23efbf6e8f5fb413162a245985325f74d"
+PKG_VERSION="92b14a0373f81596704176d8e5ae1e233e44b084"
 PKG_GIT_CLONE_BRANCH="arcadia"
 PKG_REV="1"
 PKG_ARCH="any"

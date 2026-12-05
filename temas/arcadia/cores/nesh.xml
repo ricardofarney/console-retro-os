@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gerado por ferramentas/tema/gerar-arte.ps1 — NES Hacks (Hacks de fãs), cor A32D2D, fundo F4E6E6 -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="basic,detailed,video">
+    <image name="background"><color>F4E6E6FF</color></image>
+    <image name="faixa"><color>A32D2DFF</color></image>
+    <textlist name="gamelist">
+      <selectorColor>A32D2DFF</selectorColor>
+      <selectedColor>FFFFFFFF</selectedColor>
+      <secondaryColor>A32D2DFF</secondaryColor>
+      <scrollbarColor>A32D2D60</scrollbarColor>
+    </textlist>
+  </view>
+  <view name="detailed,video">
+    <image name="painel"><color>FFFFFFD8</color></image>
+  </view>
+</theme>

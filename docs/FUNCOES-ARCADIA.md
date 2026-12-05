@@ -59,6 +59,36 @@ Commit `50df2c3` (16/11/2026), decisão "até 4 jogadores" ([MULTIJOGADOR.md](MU
 
 ![Ordem dos jogadores](imagens/wslg/16-ordem-dos-jogadores.png)
 
+## 5. Início só com os consoles favoritos
+
+Commit `92b14a0` (05/12/2026), pedido do usuário: "aparecer os consoles que eu selecionar como favoritos e um botão para abrir os demais".
+
+| Item | Como funciona |
+|---|---|
+| Com consoles favoritos | o início mostra **só os favoritos** e, no fim, o card **"Outros consoles"** (sistema virtual `arcadia-outros`, sem jogos; arte em `temas/arcadia/logos/arcadia-outros.png`) |
+| A no "Outros consoles" | abre a grade completa (favoritos, coleções e demais consoles), com o cursor no primeiro que não estava no início |
+| B na grade completa | volta ao início só com favoritos (legenda "VOLTAR AOS FAVORITOS"); no início só com favoritos o B não abre a barra de navegação |
+| X (aleatório) | sorteia entre os consoles que estão na tela |
+| Y no último favorito | o console sai da tela; sem favoritos, o início volta a ser a grade completa |
+| Ao ligar | abre sempre pelos favoritos, mesmo que o último console usado não seja um deles (`ViewController::goToStart`) |
+| Voltando de um console que não é favorito | a tela inicial abre na grade completa, com o cursor nele |
+| Desligar | `ArcadiaInicioFavoritos=false` no `es_settings.cfg` |
+
+Arquivos: `es-app/src/views/SystemView.{h,cpp}` (`arcadiaModoFavoritos`, `arcadiaCardOutros`, `arcadiaMostrarTodos`), `es-app/src/views/ViewController.cpp`, `es-core/src/Settings.cpp`.
+
+## 6. Jogos favoritos primeiro, o resto em "Ver todos os jogos"
+
+| Item | Como funciona |
+|---|---|
+| Console com jogos favoritos | a lista abre **só com os favoritos** e, no fim, o item **"Ver todos os jogos (N)"** |
+| A no "Ver todos os jogos" | abre a lista completa (favoritos primeiro, depois A a Z), com o cursor no primeiro jogo não favorito; ali se favorita segurando o Y (botão de cima, o "x" do EmulationStation) |
+| B na lista completa | volta à lista de favoritos (legenda "VOLTAR AOS FAVORITOS"); B de novo volta à tela inicial |
+| Próxima entrada no console | abre de novo pelos favoritos |
+| Sem jogos favoritos, coleções, pastas, busca ativa | lista normal, completa |
+| Desligar | `ArcadiaJogosFavoritos=false` no `es_settings.cfg` |
+
+Arquivos: `es-app/src/views/gamelist/ISimpleGameListView.{h,cpp}` (`arcadiaFiltrar`, `arcadiaMostrarTodos`, B em `goBack`), `es-app/src/views/gamelist/BasicGameListView.cpp` (vale para as visões básica, detalhada e de vídeo; a visão em grade não usa).
+
 ## Traduções
 
 13 textos novos em `locale/lang/pt_BR/LC_MESSAGES/emulationstation2.po` (validado com `msgfmt --check`): WI-FI, PAREAR CONTROLE BLUETOOTH, CONFIGURAR BOTÕES, ATUALIZAÇÕES, SOM E TELA, TELA, DESLIGAR COM SEGURANÇA, MODO AVANÇADO, FAVORITAR CONSOLE, avisos de favorito, CONTINUAR DE ONDE PAREI, COMEÇAR DO INÍCIO. Em 16/11/2026, mais 6: MAPEAR UM CONTROLE, ORDEM DOS JOGADORES, QUAL CONTROLE CADA JOGADOR USA, JOGADOR %i, AUTOMÁTICO, VOLTAR À ORDEM DE CONEXÃO.

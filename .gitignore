@@ -60,3 +60,6 @@ __pycache__/
 # saidas dos scripts remotos do console (diagnosticos do aparelho)
 ferramentas/aparelho/remoto/logs/
 ferramentas/aparelho/remoto/chave/
+
+# Arcadia: prévias das opções de logo (geradas por ferramentas/tema/opcoes-logo.ps1 + prancha-logos.sh)
+ferramentas/previa/logos-arcadia/

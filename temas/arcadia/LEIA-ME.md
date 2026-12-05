@@ -1,4 +1,4 @@
-# Tema Arcádia (versão 0.2)
+# Tema Arcádia (versão 0.3)
 
 Tema do EmulationStation do projeto Arcádia, em português do Brasil, no estilo **"colorido por console"** aprovado em [docs/DESIGN.md](../../docs/DESIGN.md). Funciona no EmulationStation do EmuELEC (imagem) e no do RetroBat (prévia no Windows — [docs/PREVIA-WINDOWS.md](../../docs/PREVIA-WINDOWS.md)).
 
@@ -6,8 +6,8 @@ Tema do EmulationStation do projeto Arcádia, em português do Brasil, no estilo
 
 | Tela | Como ficou |
 |---|---|
-| Abertura (`splash.xml`) | fundo `#F4F1EA`, quadradinhos com as cores dos consoles, "Arcádia", slogan "seus clássicos, de onde você parou" e a barra de carregamento real do EmulationStation |
-| Início (`view system`) | **grade** de cards arredondados (`imagegrid` + `itemTemplate`), 4 por linha; cada card na cor do console com nome, fabricante e quantidade de jogos ("1 jogo" / "N jogos"); card selecionado amplia; ★ em consoles favoritos (função do `arcadia-emulationstation`) |
+| Abertura (`splash.xml`) | fundo `#F4F1EA`, quadradinhos com as cores dos consoles, logomarca pixel 8-bit (`arte/logo-arcadia.png`), slogan "seus clássicos, de onde você parou" e a barra de carregamento real do EmulationStation |
+| Início (`view system`) | logomarca pixel 8-bit no topo, fundo ilustrado escurecido (`arte/fundo-inicio.png`) e **grade** de cards (`imagegrid` + `itemTemplate`), 4 por linha; cada card branco com a **logomarca do console** e uma faixa na cor do console com fabricante e quantidade de jogos; ★ em consoles favoritos. Com favoritos, o início mostra só eles e o card **"Outros consoles"**, que abre a grade completa (funções do `arcadia-emulationstation`) |
 | Lista de jogos (`basic/detailed/video`) | fundo no tom claro da cor do console, faixa superior na cor do console; cada linha com ★ (favorito), nome e gênero; barra de seleção escura arredondada |
 | Painel do jogo (`detailed`) | painel branco arredondado com capa, nome, ano, gênero, jogadores e resumo; sem capa → card do console |
 
@@ -20,6 +20,8 @@ Telas de abertura do EmuELEC (antes do EmulationStation abrir), geradas pelo mes
 | `theme.xml` | layout de todas as telas |
 | `splash.xml` | tela de carregamento do EmulationStation |
 | `arte/branco.png`, `arte/sombra.png`, `arte/abertura.png` | fundo tingível, sombra dos cards e abertura (gerados) |
+| `arte/fundo-inicio.png` | fundo da tela inicial, gerado de `ferramentas-externas/fundo-inicio/quarto-retro.jpg` (imagem escolhida pelo usuário, fora do Git) |
+| `arte/logo-arcadia.png` | logomarca pixel 8-bit (opção 1 de `ferramentas/tema/opcoes-logo.ps1`, escolhida em 05/12/2026) |
 | `logos/<sistema>.png` | **cards** dos consoles 640×400 (gerados) — usados pela grade via `{system:logo}` |
 | `logos/claro/<sistema>.png` | nome em branco para a faixa das listas (gerados) |
 | `cores/<sistema>.xml` | cor do console e tom claro do fundo das listas (gerados) |
@@ -44,3 +46,8 @@ Pacote [packages/sx05re/emuelec-emulationstation/themes/es-theme-arcadia](../../
 - Somar texto com número (`{system:total} + " jogos"`) não funciona; use dois textos com `<visible>` diferentes.
 - Com `itemTemplate` na lista de jogos, a barra de seleção padrão some: ela é desenhada no próprio modelo (cor animada de transparente para `#2C2C2A`).
 - O EmulationStation do EmuELEC é mais antigo que o do RetroBat; os recursos usados existem no código dele (`imagegrid`, `itemTemplate`, `rectangle`, `storyboard`, `{system:total}`), mas a confirmação final só no aparelho.
+
+## Créditos
+
+- **Logomarcas dos consoles** dentro dos cards: tema [Carbon](https://github.com/RetroPie/es-theme-carbon) (Rookervik, baseado no "simple" de Nils Bonenberger), licença **CC BY-NC-SA** — uso pessoal, não comercial. Os SVG ficam em `ferramentas-externas/logos-carbon` (fora do Git) e são convertidos por `ferramentas/tema/logos-para-png.sh`. As marcas pertencem aos fabricantes.
+- Logomarca do Arcádia, cards, cores e telas: gerados pelos scripts de `ferramentas/tema`.

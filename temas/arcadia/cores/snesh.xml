@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gerado por ferramentas/tema/gerar-arte.ps1 — Super Nintendo Hacks (Hacks de fãs), cor 534AB7, fundo EAE9F6 -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="basic,detailed,video">
+    <image name="background"><color>EAE9F6FF</color></image>
+    <image name="faixa"><color>534AB7FF</color></image>
+    <textlist name="gamelist">
+      <selectorColor>534AB7FF</selectorColor>
+      <selectedColor>FFFFFFFF</selectedColor>
+      <secondaryColor>534AB7FF</secondaryColor>
+      <scrollbarColor>534AB760</scrollbarColor>
+    </textlist>
+  </view>
+  <view name="detailed,video">
+    <image name="painel"><color>FFFFFFD8</color></image>
+  </view>
+</theme>
