@@ -17,7 +17,16 @@
 
   <!-- ===================== Tela inicial: grade de consoles ===================== -->
   <view name="system">
-    <!-- fundo: imagem escolhida pelo usuário, recortada e escurecida (gerar-arte.ps1 -SoFundo) -->
+    <!-- fundo de reserva (escuro): aparece se a imagem abaixo faltar - ela fica só local, fora do Git -->
+    <image name="fundoReserva" extra="static">
+      <pos>0 0</pos>
+      <size>1 1</size>
+      <path>./arte/branco.png</path>
+      <color>1E1830</color>
+      <zIndex>0</zIndex>
+    </image>
+
+    <!-- fundo: imagem escolhida pelo usuário, recortada e escurecida (gerar-arte.ps1 -SoFundo; só local) -->
     <image name="background" extra="static">
       <pos>0 0</pos>
       <size>1 1</size>

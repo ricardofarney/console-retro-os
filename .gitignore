@@ -63,3 +63,5 @@ ferramentas/aparelho/remoto/chave/
 
 # Arcadia: prévias das opções de logo (geradas por ferramentas/tema/opcoes-logo.ps1 + prancha-logos.sh)
 ferramentas/previa/logos-arcadia/
+# Arcadia: fundo da tela inicial gerado da imagem escolhida pelo usuario (autoria desconhecida) - so local, decisao de 05/12/2026
+temas/arcadia/arte/fundo-inicio.png

@@ -20,7 +20,7 @@ Telas de abertura do EmuELEC (antes do EmulationStation abrir), geradas pelo mes
 | `theme.xml` | layout de todas as telas |
 | `splash.xml` | tela de carregamento do EmulationStation |
 | `arte/branco.png`, `arte/sombra.png`, `arte/abertura.png` | fundo tingível, sombra dos cards e abertura (gerados) |
-| `arte/fundo-inicio.png` | fundo da tela inicial, gerado de `ferramentas-externas/fundo-inicio/quarto-retro.jpg` (imagem escolhida pelo usuário, fora do Git) |
+| `arte/fundo-inicio.png` | fundo da tela inicial, gerado de `ferramentas-externas/fundo-inicio/quarto-retro.jpg` (imagem escolhida pelo usuário). **Só local**: está no `.gitignore` (imagem de autoria desconhecida, repositório público); o pacote `es-theme-arcadia` copia o arquivo da pasta do projeto na hora do build, e sem ele o tema mostra um fundo escuro de reserva (`fundoReserva`) |
 | `arte/logo-arcadia.png` | logomarca pixel 8-bit (opção 1 de `ferramentas/tema/opcoes-logo.ps1`, escolhida em 05/12/2026) |
 | `logos/<sistema>.png` | **cards** dos consoles 640×400 (gerados) — usados pela grade via `{system:logo}` |
 | `logos/claro/<sistema>.png` | nome em branco para a faixa das listas (gerados) |
