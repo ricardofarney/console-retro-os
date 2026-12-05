@@ -56,3 +56,7 @@ ferramentas/roms/.cache/
 docs/SENHAS-LOCAIS.md
 # cache do Python
 __pycache__/
+
+# saidas dos scripts remotos do console (diagnosticos do aparelho)
+ferramentas/aparelho/remoto/logs/
+ferramentas/aparelho/remoto/chave/

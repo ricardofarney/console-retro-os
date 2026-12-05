@@ -5,7 +5,8 @@
 # Saída: temas\arcadia\{arte,logos,cores} e as telas de abertura em
 #        packages\sx05re\emuelec\config\splash (usadas pelo EmuELEC antes do EmulationStation abrir).
 # Para mudar nome/cor de um console, edite a tabela $sistemas e rode de novo.
-param([switch]$Previa)
+#   powershell -ExecutionPolicy Bypass -File ferramentas\tema\gerar-arte.ps1 -SoCarregamento   # só as telas de carregamento do jogo
+param([switch]$Previa, [switch]$SoCarregamento)
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 
@@ -180,6 +181,58 @@ function Abertura([int]$w, [int]$h, [string]$arquivo, [string]$legenda, [double]
   Salvar $bmp $g $arquivo
 }
 
+# ---------------- Tela de carregamento do jogo, com os atalhos do controle ----------------
+# Atalhos do "Xbox 360 Controller.cfg" (hotkey = SELECT). Se mudar lá, mude aqui e rode com -SoCarregamento.
+$atalhos = @(
+  @('START', 'Sair do jogo'),
+  @('Y',     'Menu do jogo'),
+  @('R1',    'Salvar o jogo'),
+  @('L1',    'Carregar o jogo salvo'),
+  @('↑ ↓',   'Volume'),
+  @('R2',    'Acelerar (liga/desliga)')
+)
+function Carregamento([int]$w, [int]$h, [string]$arquivo) {
+  $t = NovaTela $w $h; $bmp = $t[0]; $g = $t[1]
+  $g.Clear((Cor $FUNDO))
+  $esc = [Math]::Min($h / 1080.0, $w / 1920.0)
+  $centro = New-Object System.Drawing.StringFormat; $centro.Alignment = 'Center'; $centro.LineAlignment = 'Center'
+  # quadradinhos, nome, legenda e barra (mais acima que na abertura, para caber o quadro de atalhos)
+  $lado = [int](34 * $esc); $vao = [int](11 * $esc); $n = $paleta.Count
+  $total = $n * $lado + ($n - 1) * $vao
+  $topo = ($h - 805 * $esc) / 2     # conjunto (805 px na escala 1080) centralizado na vertical
+  $x0 = ($w - $total) / 2; $yq = $topo
+  for ($i = 0; $i -lt $n; $i++) {
+    $g.FillPath((New-Object System.Drawing.SolidBrush (Cor $paleta[$i])), (Arredondado ($x0 + $i * ($lado + $vao)) $yq $lado $lado ($lado * 0.24)))
+  }
+  $g.DrawString('Arcádia', (Fonte (130 * $esc) 'Bold'), (New-Object System.Drawing.SolidBrush (Cor $TEXTO)), (New-Object System.Drawing.RectangleF 0, ($topo + 50 * $esc), $w, (170 * $esc)), $centro)
+  $g.DrawString('carregando o jogo…', (Fonte (40 * $esc) 'Regular'), (New-Object System.Drawing.SolidBrush (Cor $TEXTO2)), (New-Object System.Drawing.RectangleF 0, ($topo + 215 * $esc), $w, (60 * $esc)), $centro)
+  $bw = 520 * $esc; $bh = [Math]::Max(8, 10 * $esc); $bx = ($w - $bw) / 2; $by = $topo + 295 * $esc
+  $g.FillPath((New-Object System.Drawing.SolidBrush (Cor 'E2DED3')), (Arredondado $bx $by $bw $bh ($bh / 2)))
+  $g.FillPath((New-Object System.Drawing.SolidBrush (Cor $TEXTO)), (Arredondado $bx $by ($bw * 0.7) $bh ($bh / 2)))
+  # quadro branco com os atalhos
+  $pw = 1240 * $esc; $ph = 400 * $esc; $px = ($w - $pw) / 2; $py = $topo + 405 * $esc
+  $g.FillPath([System.Drawing.Brushes]::White, (Arredondado $px $py $pw $ph (28 * $esc)))
+  $esq = New-Object System.Drawing.StringFormat; $esq.Alignment = 'Near'; $esq.LineAlignment = 'Center'
+  $titulo = 'Durante o jogo: segure SELECT e aperte'
+  $g.DrawString($titulo, (Fonte (40 * $esc) 'Bold'), (New-Object System.Drawing.SolidBrush (Cor $TEXTO)), (New-Object System.Drawing.RectangleF $px, ($py + 28 * $esc), $pw, (60 * $esc)), $centro)
+  $colW = ($pw - 120 * $esc) / 2; $linH = 84 * $esc; $y0 = $py + 120 * $esc
+  for ($i = 0; $i -lt $atalhos.Count; $i++) {
+    $col = $i % 2; $lin = [Math]::Floor($i / 2)
+    $cx = $px + 60 * $esc + $col * ($colW + 0); $cy = $y0 + $lin * $linH
+    $fChip = Fonte (32 * $esc) 'Bold'
+    $chipW = 0; foreach ($a in $atalhos) { $chipW = [Math]::Max($chipW, $g.MeasureString($a[0], $fChip).Width + 36 * $esc) }; $chipH = 62 * $esc
+    $g.FillPath((New-Object System.Drawing.SolidBrush (Cor $TEXTO)), (Arredondado $cx $cy $chipW $chipH (14 * $esc)))
+    $g.DrawString($atalhos[$i][0], $fChip, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF $cx, $cy, $chipW, $chipH), $centro)
+    $g.DrawString($atalhos[$i][1], (Fonte (36 * $esc) 'Regular'), (New-Object System.Drawing.SolidBrush (Cor $TEXTO)), (New-Object System.Drawing.RectangleF ($cx + $chipW + 24 * $esc), $cy, ($colW - $chipW - 30 * $esc), $chipH), $esq)
+  }
+  Salvar $bmp $g $arquivo
+}
+if ($SoCarregamento) {
+  Carregamento 1920 1080 (Join-Path $splashEE 'loading-game.png')
+  Carregamento 1280 1024 (Join-Path $splashEE 'loading-game-std.png')
+  Write-Host 'Telas de carregamento (com atalhos) geradas.'; return
+}
+
 if (-not $Previa) {
   # fundo branco (tingido pelo tema) e sombra dos cards
   $t = NovaTela 8 8; $t[1].Clear([System.Drawing.Color]::White); Salvar $t[0] $t[1] (Join-Path $arte 'branco.png')
@@ -192,8 +245,8 @@ if (-not $Previa) {
   # telas do EmuELEC (show_splash.sh): início e carregamento de jogo, 1920x1080 e 1280x1024 ("std")
   Abertura 1920 1080 (Join-Path $splashEE 'splash-1080.png') 'seus clássicos, de onde você parou' 0.35 $true
   Abertura 1280 1024 (Join-Path $splashEE 'splash-std.png') 'seus clássicos, de onde você parou' 0.35 $true
-  Abertura 1920 1080 (Join-Path $splashEE 'loading-game.png') 'carregando o jogo…' 0.7 $true
-  Abertura 1280 1024 (Join-Path $splashEE 'loading-game-std.png') 'carregando o jogo…' 0.7 $true
+  Carregamento 1920 1080 (Join-Path $splashEE 'loading-game.png')
+  Carregamento 1280 1024 (Join-Path $splashEE 'loading-game-std.png')
 }
 
 # ---------------- Cards, logotipos claros e cores por console ----------------
