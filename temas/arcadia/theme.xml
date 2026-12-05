@@ -171,6 +171,11 @@
       <textColor>${corTexto2}</textColor>
       <iconColor>${corTexto2}</iconColor>
       <fontSize>0.024</fontSize>
+      <!-- controle da caixa tem letras no padrao Xbox: o 'a' do ES (direita) e o B impresso, o 'b' (baixo) e o A, o 'x' (cima) e o Y, o 'y' (esquerda) e o X -->
+      <iconA>./arte/ajuda/letra_b.svg</iconA>
+      <iconB>./arte/ajuda/letra_a.svg</iconB>
+      <iconX>./arte/ajuda/letra_y.svg</iconX>
+      <iconY>./arte/ajuda/letra_x.svg</iconY>
     </helpsystem>
   </view>
 
@@ -276,6 +281,11 @@
       <textColor>${corTexto2}</textColor>
       <iconColor>${corTexto2}</iconColor>
       <fontSize>0.024</fontSize>
+      <!-- controle da caixa tem letras no padrao Xbox: o 'a' do ES (direita) e o B impresso, o 'b' (baixo) e o A, o 'x' (cima) e o Y, o 'y' (esquerda) e o X -->
+      <iconA>./arte/ajuda/letra_b.svg</iconA>
+      <iconB>./arte/ajuda/letra_a.svg</iconB>
+      <iconX>./arte/ajuda/letra_y.svg</iconX>
+      <iconY>./arte/ajuda/letra_x.svg</iconY>
     </helpsystem>
   </view>
 
