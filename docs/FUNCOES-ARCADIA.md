@@ -98,6 +98,8 @@ Arquivos: `es-app/src/views/gamelist/ISimpleGameListView.{h,cpp}` (`arcadiaFiltr
 
 Regra aprendida: **nada de acento em comentários do código C++** — o `xgettext` do build falha com "Non-ASCII comment". Textos com acento só no `.po`.
 
+Jogos traduzidos para PT-BR (patches de fãs aplicados no PC, 510 jogos): ver [TRADUCOES-DE-JOGOS.md](TRADUCOES-DE-JOGOS.md).
+
 ## Compilação
 
 - **Teste rápido (x86_64, Ubuntu do WSL):** `ferramentas-arcadia/compilar-teste-wsl.sh` no fork — compilou sem erros em 14/11/2026 (`COMPILACAO-OK`), com `-DENABLE_EMUELEC=1`.
