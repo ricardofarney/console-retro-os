@@ -61,7 +61,7 @@
         <container>
           <scale>1</scale>
           <storyboard event="activate">
-            <animation property="scale" to="1.06" duration="150" mode="easeOut"/>
+            <animation property="scale" to="1.1" duration="150" mode="easeOut"/>
           </storyboard>
           <storyboard event="deactivate">
             <animation property="scale" to="1" duration="200" mode="easeOut"/>
@@ -75,14 +75,29 @@
             <color>FFFFFF70</color>
             <zIndex>1</zIndex>
           </image>
-          <!-- card do console (logomarca ou nome + faixa colorida com o fabricante) -->
+          <!-- seleção: moldura dourada em volta do card (só aparece no selecionado; anima color, não opacity) -->
+          <image name="moldura">
+            <path>./arte/branco.png</path>
+            <pos>0.5 0.5</pos>
+            <origin>0.5 0.5</origin>
+            <size>1.075 1.12</size>
+            <color>FFD23F00</color>
+            <roundCorners>0.06</roundCorners>
+            <zIndex>2</zIndex>
+            <storyboard event="activate"><animation property="color" to="FFD23FFF" duration="120"/></storyboard>
+            <storyboard event="deactivate"><animation property="color" to="FFD23F00" duration="120"/></storyboard>
+          </image>
+          <!-- card do console (logomarca ou nome + faixa colorida com o fabricante); apagado quando não está selecionado -->
           <image name="cartao">
             <path>{system:logo}</path>
             <pos>0.5 0.5</pos>
             <origin>0.5 0.5</origin>
             <maxSize>1 1</maxSize>
             <linearSmooth>true</linearSmooth>
-            <zIndex>2</zIndex>
+            <color>B4B4B4FF</color>
+            <zIndex>3</zIndex>
+            <storyboard event="activate"><animation property="color" to="FFFFFFFF" duration="120"/></storyboard>
+            <storyboard event="deactivate"><animation property="color" to="B4B4B4FF" duration="120"/></storyboard>
           </image>
           <!-- console sem card: nome em texto -->
           <text name="nomeAlternativo">
@@ -93,7 +108,7 @@
             <alignment>center</alignment>
             <color>${corTexto}</color>
             <fontSize>0.03</fontSize>
-            <zIndex>3</zIndex>
+            <zIndex>4</zIndex>
           </text>
           <!-- quantidade de jogos -->
           <text name="quantidade1">
@@ -105,7 +120,7 @@
             <verticalAlignment>center</verticalAlignment>
             <color>FFFFFFF2</color>
             <fontSize>0.022</fontSize>
-            <zIndex>4</zIndex>
+            <zIndex>5</zIndex>
           </text>
           <text name="quantidade">
             <!-- não usar "!=" : derruba o leitor de expressões do EmulationStation -->
@@ -117,7 +132,7 @@
             <verticalAlignment>center</verticalAlignment>
             <color>FFFFFFF2</color>
             <fontSize>0.022</fontSize>
-            <zIndex>4</zIndex>
+            <zIndex>5</zIndex>
           </text>
           <!-- console favoritado (função do arcadia-emulationstation) -->
           <text name="estrela">
@@ -128,7 +143,7 @@
             <alignment>center</alignment>
             <color>C9A227</color>
             <fontSize>0.036</fontSize>
-            <zIndex>4</zIndex>
+            <zIndex>5</zIndex>
           </text>
         </container>
       </itemTemplate>

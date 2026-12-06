@@ -10,7 +10,7 @@ Implementado em 14/11/2026 (horário de Brasília), commit `0c64beb` do fork.
 
 | Item | Como funciona |
 |---|---|
-| Marcar/desmarcar | **toque curto no Y** na tela inicial; aparece o aviso "★ <console> ADICIONADO AOS CONSOLES FAVORITOS" (ou REMOVIDO) |
+| Marcar/desmarcar | **segurar o Y** (do EmulationStation; no controle da caixa é o X impresso, à esquerda) na tela inicial; aparece o aviso "★ <console> ADICIONADO AOS CONSOLES FAVORITOS" (ou REMOVIDO). Desde 06/12/2026 (commit `4929342`) só segurando: o toque curto abre a busca e não muda nada, para um toque sem querer não desfavoritar (pedido do usuário). Legenda "FAVORITAR CONSOLE (SEGURE)" |
 | Busca | continua disponível **segurando o Y** |
 | Onde fica salvo | `FavoriteSystems` (lista separada por vírgula) no `es_settings.cfg` da área do usuário (`/storage/.config/emulationstation/`) — **sobrevive a atualizações** e entra no backup do `arcadia-dados.sh` |
 | Ordem da tela inicial | consoles favoritos → "Continuar jogando" → "Favoritos" (jogos) → demais consoles e coleções |
@@ -69,7 +69,8 @@ Commit `92b14a0` (05/12/2026), pedido do usuário: "aparecer os consoles que eu 
 | A no "Outros consoles" | abre a grade completa (favoritos, coleções e demais consoles), com o cursor no primeiro que não estava no início |
 | B na grade completa | volta ao início só com favoritos (legenda "VOLTAR AOS FAVORITOS"); no início só com favoritos o B não abre a barra de navegação |
 | X (aleatório) | sorteia entre os consoles que estão na tela |
-| Y no último favorito | o console sai da tela; sem favoritos, o início volta a ser a grade completa |
+| Y segurado no último favorito | o console sai da tela; sem favoritos, o início volta a ser a grade completa |
+| Console selecionado | moldura dourada grossa em volta do card, card maior (10%) e os outros levemente apagados (tema 06/12/2026) |
 | Ao ligar | abre sempre pelos favoritos, mesmo que o último console usado não seja um deles (`ViewController::goToStart`) |
 | Voltando de um console que não é favorito | a tela inicial abre na grade completa, com o cursor nele |
 | Desligar | `ArcadiaInicioFavoritos=false` no `es_settings.cfg` |
