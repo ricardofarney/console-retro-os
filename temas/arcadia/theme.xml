@@ -336,8 +336,9 @@
     <text name="arcadia_ano" extra="true"><text>{game:releaseyear}</text><pos>0.665 0.642</pos><size>0.27 0.034</size><fontSize>0.022</fontSize><color>${corTexto}</color><zIndex>30</zIndex><visible>!({game:releaseyear} == "")</visible></text>
 
     <text name="md_description">
-      <pos>0.555 0.69</pos>
-      <size>0.385 0.2</size>
+      <!-- espaco depois do "Lancamento": a descricao rola sozinha e a linha cortada no topo nao encosta nele -->
+      <pos>0.555 0.705</pos>
+      <size>0.385 0.185</size>
       <fontSize>0.021</fontSize>
       <color>${corTexto2}</color>
       <alignment>left</alignment>
