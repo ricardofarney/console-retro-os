@@ -1,0 +1,18 @@
+# Arcadia: Tailscale no console (acesso remoto de outras redes). Programa em /storage/tailscale.
+# Instalar: copiar para /storage/.config/system.d/ e "systemctl enable --now tailscaled".
+# Desfazer: "systemctl disable --now tailscaled" e apagar este arquivo.
+[Unit]
+Description=Tailscale (Arcadia, acesso remoto)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStartPre=-/sbin/modprobe tun
+ExecStart=/storage/tailscale/tailscaled --statedir=/storage/tailscale/estado --socket=/run/tailscale/tailscaled.sock --port=41641
+ExecStopPost=/storage/tailscale/tailscaled --cleanup
+RuntimeDirectory=tailscale
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,12 +1,18 @@
-# Acesso ao console Arcadia pela rede de casa: ssh -F ssh-config arcadia
-# Acha o console pelo nome ARCADIA (mDNS), entao funciona mesmo se o roteador trocar o IP.
+# Acesso ao console Arcadia: ssh -F ssh-config arcadia
+#   arcadia        -> pela rede particular Tailscale (funciona de qualquer rede: casa, empresa...)
+#   arcadia-local  -> pelo nome ARCADIA na rede de casa (mDNS), se o Tailscale estiver desligado
 # A chave e a impressao digital do console ficam em chave/ (fora do Git).
-Host arcadia
-  HostName ARCADIA
+Host arcadia arcadia-local
   User root
   IdentityFile "D:/Adube Sistemas/Console de Jogo/console-retro-os/ferramentas/aparelho/remoto/chave/arcadia_ed25519"
   UserKnownHostsFile "D:/Adube Sistemas/Console de Jogo/console-retro-os/ferramentas/aparelho/remoto/chave/known_hosts"
   HostKeyAlias arcadia-console
   StrictHostKeyChecking yes
   BatchMode yes
-  ConnectTimeout 8
+  ConnectTimeout 10
+
+Host arcadia
+  HostName 100.88.226.33
+
+Host arcadia-local
+  HostName ARCADIA
