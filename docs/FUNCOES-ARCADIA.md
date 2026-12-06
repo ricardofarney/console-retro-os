@@ -81,7 +81,9 @@ Arquivos: `es-app/src/views/SystemView.{h,cpp}` (`arcadiaModoFavoritos`, `arcadi
 | Item | Como funciona |
 |---|---|
 | Console com jogos favoritos | a lista abre **só com os favoritos** e, no fim, o item **"Ver todos os jogos (N)"** |
-| A no "Ver todos os jogos" | abre a lista completa (favoritos primeiro, depois A a Z), com o cursor no primeiro jogo não favorito; ali se favorita segurando o Y (botão de cima, o "x" do EmulationStation) |
+| A no "Ver todos os jogos" | abre a lista completa (de A a Z, favoritos com ★ no lugar normal), com o cursor no primeiro jogo não favorito; ali se favorita segurando o Y (botão de cima, o "x" do EmulationStation) |
+| Favoritar na lista completa | o cursor **fica no mesmo jogo** e a lista continua completa (mesmo sendo o primeiro favorito do console), para seguir procurando — commit `81e9fc3`; a opção "favoritos no topo" não vale para consoles com esta função ligada |
+| Desfavoritar na lista de favoritos | o jogo sai e o cursor fica na mesma posição |
 | B na lista completa | volta à lista de favoritos (legenda "VOLTAR AOS FAVORITOS"); B de novo volta à tela inicial |
 | Próxima entrada no console | abre de novo pelos favoritos |
 | Sem jogos favoritos, coleções, pastas, busca ativa | lista normal, completa |
