@@ -2,9 +2,10 @@
 # Com a chave de chave\ (instalar-chave.ps1) entra sem senha; sem ela, você digita a senha root
 # quando o ssh pedir (fica em docs/SENHAS-LOCAIS.md).
 # Uso: .\rodar-no-console.ps1 -Script .\diagnostico-controle.sh [-Console 192.168.1.8]
+# Padrão: "arcadia" = acha o console pelo nome na rede de casa (ssh-config), mesmo se o IP mudar.
 param(
     [Parameter(Mandatory = $true)][string]$Script,
-    [string]$Console = '192.168.1.8'
+    [string]$Console = 'arcadia'
 )
 $ErrorActionPreference = 'Stop'
 $scriptPath = (Resolve-Path $Script).Path
@@ -23,7 +24,10 @@ $octal = $sb.ToString()
 Write-Host "Conectando em root@$Console." -ForegroundColor Cyan
 $ErrorActionPreference = 'Continue'   # avisos do ssh vão para stderr e não são erro
 $chave = Join-Path $PSScriptRoot 'chave\arcadia_ed25519'
-$opChave = @(); if (Test-Path $chave) { $opChave = @('-i', $chave) }   # com a chave instalada (instalar-chave.ps1), não pede senha
+$config = Join-Path $PSScriptRoot 'ssh-config'
+$destino = "root@$Console"
+$opChave = @(); if ($Console -eq 'arcadia' -and (Test-Path $chave)) { $opChave = @('-F', $config); $destino = 'arcadia' }   # pelo nome, com a chave
+elseif (Test-Path $chave) { $opChave = @('-i', $chave, '-o', 'StrictHostKeyChecking=accept-new') }   # IP informado, com a chave (instalar-chave.ps1)
 else { Write-Host "Digite a senha root e aperte Enter (nada aparece enquanto digita; colar com botão direito também funciona)." -ForegroundColor Cyan }
-ssh @opChave -o StrictHostKeyChecking=accept-new "root@$Console" "printf '$octal' > /tmp/arcadia-remoto.sh && sh /tmp/arcadia-remoto.sh; rm -f /tmp/arcadia-remoto.sh" | Tee-Object -FilePath $log
+ssh @opChave $destino "printf '$octal' > /tmp/arcadia-remoto.sh && sh /tmp/arcadia-remoto.sh; rm -f /tmp/arcadia-remoto.sh" | Tee-Object -FilePath $log
 Write-Host "`nSaída guardada em: $log" -ForegroundColor Green
